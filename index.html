@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Study Companion</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#f8fafc">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <!-- Header -->
+    <header id="app-header">
+        <h1 id="header-title">Today</h1>
+        <div id="header-date"></div>
+    </header>
+
+    <!-- Main Content Areas -->
+    <main>
+        
+        <!-- View: TODAY -->
+        <section id="view-today" class="view active">
+            <button id="btn-primary-log" class="btn btn-primary btn-large mb-4">
+                <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                Log a Study Chunk
+            </button>
+
+            <div id="today-empty" class="empty-state hidden">
+                <p>Nothing logged yet today.</p>
+                <span>Your physical whiteboard handles the planning. Log what you actually study here.</span>
+            </div>
+            <div id="today-list" class="list-container"></div>
+        </section>
+
+        <!-- View: LOG -->
+        <section id="view-log" class="view">
+            <form id="log-form">
+                
+                <div class="form-group">
+                    <label>Subject</label>
+                    <div class="grid-1" id="subject-pills">
+                        <!-- Filled by JS -->
+                    </div>
+                </div>
+
+                <div id="chapter-container" class="form-group hidden">
+                    <label>Chapter / Area</label>
+                    <div class="select-wrapper">
+                        <select id="chapter-select">
+                            <option value="" disabled selected>Select chapter...</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="subfocus-container" class="form-group hidden">
+                    <label>Specific focus (Optional)</label>
+                    <input type="text" id="subfocus-input" placeholder="e.g. Sec 32 + 44AD">
+                    <div class="help-text">Leave blank if you reviewed the general topic.</div>
+                </div>
+
+                <div id="confidence-container" class="form-group hidden">
+                    <label>How does it feel in your head right now?</label>
+                    <div class="grid-2" id="confidence-pills">
+                        <button type="button" data-val="Fuzzy" class="btn pill conf-btn">Fuzzy</button>
+                        <button type="button" data-val="Okay" class="btn pill conf-btn">Okay</button>
+                        <button type="button" data-val="Solid" class="btn pill conf-btn">Solid</button>
+                        <button type="button" data-val="Mastered" class="btn pill conf-btn">Mastered</button>
+                    </div>
+                </div>
+
+                <button type="submit" id="save-btn" class="btn btn-primary btn-large hidden mt-2">
+                    Save Study Chunk
+                </button>
+            </form>
+        </section>
+
+        <!-- View: REVIEW -->
+        <section id="view-review" class="view">
+            <p class="help-text mb-4">Topics you may want to revisit based on spaced-repetition history. Not a to-do list—just a radar.</p>
+            <div id="review-empty" class="empty-state hidden">
+                <p>Nothing suggested for review right now.</p>
+            </div>
+            <div id="review-list" class="list-container"></div>
+        </section>
+
+        <!-- View: TOPICS & BACKUP -->
+        <section id="view-topics" class="view">
+            <div class="form-group">
+                <input type="text" id="search-input" placeholder="Search your logged topics...">
+                <div id="topics-list" class="list-container mt-4"></div>
+            </div>
+
+            <hr class="divider">
+
+            <div class="settings-area">
+                <h3>Data & Settings</h3>
+                <p>Your study history is stored safely offline on this device. Export a backup occasionally.</p>
+                <div class="grid-2 mt-2">
+                    <button id="export-btn" class="btn btn-outline">Export Backup</button>
+                    <div class="file-upload-wrapper">
+                        <button class="btn btn-outline w-full">Import Backup</button>
+                        <input type="file" id="import-file" accept=".json">
+                    </div>
+                </div>
+                <div class="signature">Made for Vignesh</div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav id="bottom-nav">
+        <button class="nav-btn active" data-target="view-today" data-title="Today">
+            <svg viewBox="0 0 24 24"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            <span>Today</span>
+        </button>
+        <button class="nav-btn" data-target="view-log" data-title="Log Study">
+            <svg viewBox="0 0 24 24"><path d="M12 4v16m8-8H4"></path></svg>
+            <span>Log</span>
+        </button>
+        <button class="nav-btn" data-target="view-review" data-title="Review Radar">
+            <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
+            <span>Review</span>
+        </button>
+        <button class="nav-btn" data-target="view-topics" data-title="My Topics">
+            <svg viewBox="0 0 24 24"><path d="M4 6h16M4 10h16M4 14h16M4 18h16"></path></svg>
+            <span>Topics</span>
+        </button>
+    </nav>
+
+    <script src="app.js"></script>
+</body>
+</html>
