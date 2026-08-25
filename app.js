@@ -47,6 +47,12 @@ function saveData() {
     localStorage.setItem('caStudyCompanionData', JSON.stringify(studyLogs));
 }
 
+function deleteLog(id) {
+    studyLogs = studyLogs.filter(log => log.id !== id);
+    saveData();
+    renderViews();
+}
+
 // --- LOCAL TIMEZONE UTILS ---
 function getLocalTodayStart() {
     const d = new Date();
@@ -63,7 +69,6 @@ function updateHeaderDate() {
 }
 
 // --- SPACED REPETITION ALGORITHM (Adapted SM-2) ---
-// Returns: { nextReviewDate (ISO), reps, ef, interval }
 function calculateSM2(confidence, prevReps = 0, prevEf = 2.5, prevInterval = 0) {
     const confidenceMap = { "Fuzzy": 2, "Okay": 3, "Solid": 4, "Mastered": 5 };
     const rating = confidenceMap[confidence];
@@ -73,11 +78,9 @@ function calculateSM2(confidence, prevReps = 0, prevEf = 2.5, prevInterval = 0) 
     let interval = prevInterval;
 
     if (rating < 3) {
-        // Struggled: reset reps, keep some EF, review tomorrow
         reps = 0;
         interval = 1;
     } else {
-        // Passed
         if (reps === 0) {
             interval = 1;
         } else if (reps === 1) {
@@ -88,11 +91,9 @@ function calculateSM2(confidence, prevReps = 0, prevEf = 2.5, prevInterval = 0) 
         reps++;
     }
 
-    // Update Ease Factor (EF)
     ef = ef + (0.1 - (5 - rating) * (0.08 + (5 - rating) * 0.02));
     if (ef < 1.3) ef = 1.3;
 
-    // Calculate next date strictly in local time
     const nextDate = getLocalTodayStart();
     nextDate.setDate(nextDate.getDate() + interval);
 
@@ -119,7 +120,6 @@ const DOM = {
     saveBtn: document.getElementById('save-btn')
 };
 
-// Navigation
 function switchView(targetId, title) {
     DOM.navBtns.forEach(b => b.classList.remove('active'));
     document.querySelector(`[data-target="${targetId}"]`).classList.add('active');
@@ -134,12 +134,10 @@ DOM.navBtns.forEach(btn => {
     btn.addEventListener('click', () => switchView(btn.dataset.target, btn.dataset.title));
 });
 
-// Quick log from Home
 document.getElementById('btn-primary-log').addEventListener('click', () => {
     switchView('view-log', 'Log Study');
 });
 
-// Initialize Log Form
 let selectedSubject = null;
 let selectedConfidence = null;
 
@@ -179,7 +177,6 @@ DOM.confidenceBtns.forEach(btn => {
     });
 });
 
-// Save Chunk
 document.getElementById('log-form').addEventListener('submit', (e) => {
     e.preventDefault();
     const chapter = DOM.chapterSelect.value;
@@ -187,7 +184,6 @@ document.getElementById('log-form').addEventListener('submit', (e) => {
 
     const subFocus = DOM.subfocusInput.value.trim();
     
-    // Find previous SM-2 state for this exact chunk
     const previousLogs = studyLogs.filter(log => 
         log.subject === selectedSubject && log.chapter === chapter && log.subFocus === subFocus
     ).sort((a, b) => new Date(b.date) - new Date(a.date));
@@ -216,7 +212,6 @@ document.getElementById('log-form').addEventListener('submit', (e) => {
     studyLogs.push(newLog);
     saveData();
     
-    // Reset Form
     e.target.reset();
     selectedSubject = null;
     selectedConfidence = null;
@@ -230,7 +225,6 @@ document.getElementById('log-form').addEventListener('submit', (e) => {
     switchView('view-today', 'Today');
 });
 
-// --- RENDERERS ---
 function getDaysAgo(dateStr) {
     const today = getLocalTodayStart();
     const logDate = new Date(dateStr);
@@ -238,17 +232,10 @@ function getDaysAgo(dateStr) {
     return Math.floor((today - logDate) / (1000 * 60 * 60 * 24));
 }
 
-function formatTimeAgo(dateStr) {
-    const days = getDaysAgo(dateStr);
-    if (days === 0) return "Today";
-    if (days === 1) return "Yesterday";
-    return `${days} days ago`;
-}
-
 function renderViews() {
     updateHeaderDate();
 
-    // Render TODAY
+    // Render TODAY with Delete option
     const localTodayStr = getLocalTodayStart().toDateString();
     const todayLogs = studyLogs.filter(log => {
         const d = new Date(log.date);
@@ -259,7 +246,10 @@ function renderViews() {
     document.getElementById('today-empty').classList.toggle('hidden', todayLogs.length > 0);
     const todayHtml = todayLogs.map(log => `
         <div class="card">
-            <div class="card-header">${log.subject}</div>
+            <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                <div class="card-header">${log.subject}</div>
+                <button onclick="deleteLog('${log.id}')" style="background:none; border:none; color:#94a3b8; font-size:12px; cursor:pointer; padding:2px 6px;">Delete</button>
+            </div>
             <div class="card-title">${log.chapter}</div>
             ${log.subFocus ? `<div class="card-sub">${log.subFocus}</div>` : `<div style="height: 12px;"></div>`}
             <div class="card-footer">
@@ -273,7 +263,6 @@ function renderViews() {
     // Render REVIEW RADAR
     const todayTimestamp = getLocalTodayStart().getTime();
     
-    // Get unique topic+subfocus combinations (latest only)
     const uniqueReviews = new Map();
     studyLogs.forEach(log => {
         const key = `${log.subject}|${log.chapter}|${log.subFocus}`;
